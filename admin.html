@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — TESTBAZA</title>
+<style>
+  :root{--primary:#2563eb;--primary-dark:#1e40af;--primary-light:#dbeafe;--bg:#f8faff;--card:#ffffff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--success:#16a34a;--success-bg:#dcfce7;--danger:#ef4444;--danger-bg:#fee2e2;--radius:14px;--shadow:0 2px 16px rgba(37,99,235,0.08)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+  /* LAYOUT */
+  .layout{display:flex;min-height:100vh}
+  .sidebar{width:240px;background:var(--card);border-right:1px solid var(--border);padding:20px 0;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .sidebar-logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+  .logo{font-size:18px;font-weight:800;color:var(--primary)}
+  .logo span{color:var(--text)}
+  .logo-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+  .nav-item:hover{background:var(--bg);color:var(--text)}
+  .nav-item.active{background:var(--primary-light);color:var(--primary);border-left-color:var(--primary)}
+  .nav-item-icon{font-size:18px;width:24px;text-align:center}
+  .sidebar-section{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:16px 20px 6px}
+
+  .main{flex:1;overflow-x:hidden}
+  .main-header{background:var(--card);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between}
+  .main-title{font-size:18px;font-weight:700}
+  .main-sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .header-user{display:flex;align-items:center;gap:10px}
+  .header-avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .header-name{font-size:14px;font-weight:600}
+  .main-content{padding:24px 28px}
+
+  /* CARDS */
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .stat-n{font-size:28px;font-weight:800;color:var(--primary)}
+  .stat-l{font-size:13px;color:var(--muted);margin-top:4px}
+
+  /* FORM */
+  .form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+  .form-card-title{font-size:16px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-group{margin-bottom:16px}
+  .form-group.full{grid-column:1/-1}
+  .form-label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+  .form-input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);transition:border-color .15s;outline:none}
+  .form-input:focus{border-color:var(--primary);background:#fff}
+  select.form-input{cursor:pointer}
+  .form-textarea{min-height:80px;resize:vertical}
+  .opt-group{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt-input-wrap{display:flex;align-items:center;gap:8px}
+  .opt-label{min-width:24px;height:24px;border-radius:6px;background:var(--primary-light);color:var(--primary);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .correct-radio{display:flex;gap:8px;flex-wrap:wrap}
+  .correct-radio label{display:flex;align-items:center;gap:6px;padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+  .correct-radio input{display:none}
+  .correct-radio label.selected{background:var(--success-bg);border-color:var(--success);color:var(--success)}
+  .form-btn{padding:11px 22px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger)}
+  .btn-danger:hover{background:var(--danger);color:#fff}
+  .btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+  .btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+
+  /* TABLE */
+  .table-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  .table-header-row{display:grid;grid-template-columns:40px 1fr 120px 80px 90px;gap:12px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase}
+  .q-row{display:grid;grid-template-columns:40px 1fr 120px 80px 90px;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);align-items:center;font-size:14px;transition:background .1s}
+  .q-row:last-child{border-bottom:none}
+  .q-row:hover{background:var(--bg)}
+  .q-num{font-size:12px;font-weight:700;color:var(--muted);text-align:center}
+  .q-text-cell{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .q-sub-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--primary-light);color:var(--primary)}
+  .q-level{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px}
+  .level-oson{background:var(--success-bg);color:var(--success)}
+  .level-orta{background:#fef3c7;color:#d97706}
+  .level-qiyin{background:var(--danger-bg);color:var(--danger)}
+  .q-actions{display:flex;gap:6px}
+  .act-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .act-btn:hover{background:var(--bg)}
+  .act-btn.del:hover{background:var(--danger-bg);border-color:var(--danger)}
+  .search-bar{display:flex;gap:10px;margin-bottom:14px}
+  .search-input{flex:1;padding:9px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;outline:none}
+  .search-input:focus{border-color:var(--primary)}
+
+  /* TABS */
+  .tab-bar{display:flex;gap:2px;margin-bottom:20px;border-bottom:2px solid var(--border)}
+  .tab{padding:10px 18px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:700}
+
+  /* USERS TABLE */
+  .users-table{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .u-header{display:grid;grid-template-columns:40px 1fr 120px 80px 80px;gap:12px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase}
+  .u-row{display:grid;grid-template-columns:40px 1fr 120px 80px 80px;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);align-items:center;font-size:14px}
+  .u-row:last-child{border-bottom:none}
+  .u-avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .role-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+  .role-admin{background:var(--primary-light);color:var(--primary)}
+  .role-user{background:var(--success-bg);color:var(--success)}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.2);opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+
+  .page-section{display:none}
+  .page-section.active{display:block}
+
+  /* BULK IMPORT */
+  .import-area{border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;color:var(--muted);font-size:14px;background:var(--bg);margin-bottom:16px}
+  .import-area textarea{width:100%;min-height:160px;border:none;background:transparent;font-family:'Courier New',monospace;font-size:13px;color:var(--text);resize:vertical;outline:none}
+
+  @media(max-width:768px){
+    .layout{flex-direction:column}
+    .sidebar{width:100%;height:auto;position:static;display:flex;flex-wrap:wrap;padding:12px}
+    .sidebar-logo{padding:0 12px 12px;width:100%;border-bottom:1px solid var(--border);margin-bottom:8px}
+    .nav-item{padding:8px 12px;border-left:none;border-radius:8px}
+    .nav-item.active{border-left:none}
+    .sidebar-section{display:none}
+    .form-grid{grid-template-columns:1fr}
+    .opt-group{grid-template-columns:1fr}
+    .table-header-row,.q-row{grid-template-columns:30px 1fr 80px 60px}
+    .u-header,.u-row{grid-template-columns:30px 1fr 80px 60px}
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo">TEST<span>BAZA</span></div>
+      <div class="logo-sub">Admin Panel</div>
+    </div>
+    <div class="sidebar-section">Asosiy</div>
+    <div class="nav-item active" onclick="showSection('dashboard',this)">
+      <span class="nav-item-icon">📊</span> Dashboard
+    </div>
+    <div class="sidebar-section">Savollar</div>
+    <div class="nav-item" onclick="showSection('add-q',this)">
+      <span class="nav-item-icon">➕</span> Savol qo'shish
+    </div>
+    <div class="nav-item" onclick="showSection('questions',this)">
+      <span class="nav-item-icon">📋</span> Barcha savollar
+    </div>
+    <div class="nav-item" onclick="showSection('bulk',this)">
+      <span class="nav-item-icon">📥</span> Ko'p savol qo'shish
+    </div>
+    <div class="sidebar-section">Boshqaruv</div>
+    <div class="nav-item" onclick="showSection('users',this)">
+      <span class="nav-item-icon">👥</span> Foydalanuvchilar
+    </div>
+    <div class="nav-item" onclick="showSection('results',this)">
+      <span class="nav-item-icon">🏆</span> Natijalar
+    </div>
+    <div class="sidebar-section">Tizim</div>
+    <div class="nav-item" onclick="window.location.href='index.html'">
+      <span class="nav-item-icon">🏠</span> Saytga qaytish
+    </div>
+    <div class="nav-item" onclick="logout()">
+      <span class="nav-item-icon">🚪</span> Chiqish
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="main-header">
+      <div>
+        <div class="main-title" id="main-title">Dashboard</div>
+        <div class="main-sub" id="main-sub">Platformani boshqarish</div>
+      </div>
+      <div class="header-user">
+        <div class="header-avatar" id="header-avatar">A</div>
+        <div class="header-name" id="header-name">Admin</div>
+      </div>
+    </div>
+
+    <div class="main-content">
+
+      <!-- DASHBOARD -->
+      <div class="page-section active" id="section-dashboard">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-n" id="s-questions">0</div>
+            <div class="stat-l">📋 Jami savollar</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-n" id="s-users">0</div>
+            <div class="stat-l">👥 Foydalanuvchilar</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-n" id="s-results">0</div>
+            <div class="stat-l">🏆 Ishlangan testlar</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-n" id="s-avg">0%</div>
+            <div class="stat-l">📈 O'rtacha natija</div>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <div class="form-card-title">📊 Fanlardagi savollar soni</div>
+          <div id="subject-stats" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+
+      <!-- ADD QUESTION -->
+      <div class="page-section" id="section-add-q">
+        <div class="form-card">
+          <div class="form-card-title">➕ Yangi savol qo'shish</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Fan</label>
+              <select class="form-input" id="q-subject">
+                <option value="math">🔢 Matematika</option>
+                <option value="uzbek">📖 O'zbek tili</option>
+                <option value="history">🏛️ Tarix</option>
+                <option value="english">🌍 Ingliz tili</option>
+                <option value="biology">🧬 Biologiya</option>
+                <option value="chemistry">⚗️ Kimyo</option>
+                <option value="physics">⚡ Fizika</option>
+                <option value="geography">🌐 Geografiya</option>
+                <option value="it">💻 Informatika</option>
+                <option value="literature">📚 Adabiyot</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Daraja</label>
+              <select class="form-input" id="q-level">
+                <option value="oson">🟢 Oson</option>
+                <option value="orta">🟡 O'rta</option>
+                <option value="qiyin">🔴 Qiyin</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Savol matni</label>
+              <textarea class="form-input form-textarea" id="q-text" placeholder="Savol matnini kiriting..."></textarea>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Javob variantlari</label>
+              <div class="opt-group">
+                <div class="opt-input-wrap"><span class="opt-label">A</span><input class="form-input" id="opt-0" placeholder="A variant"></div>
+                <div class="opt-input-wrap"><span class="opt-label">B</span><input class="form-input" id="opt-1" placeholder="B variant"></div>
+                <div class="opt-input-wrap"><span class="opt-label">C</span><input class="form-input" id="opt-2" placeholder="C variant"></div>
+                <div class="opt-input-wrap"><span class="opt-label">D</span><input class="form-input" id="opt-3" placeholder="D variant"></div>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">To'g'ri javob</label>
+              <div class="correct-radio" id="correct-radio">
+                <label onclick="selectCorrect(0,this)"><input type="radio" name="correct" value="0"> A variant</label>
+                <label onclick="selectCorrect(1,this)"><input type="radio" name="correct" value="1"> B variant</label>
+                <label onclick="selectCorrect(2,this)"><input type="radio" name="correct" value="2"> C variant</label>
+                <label onclick="selectCorrect(3,this)"><input type="radio" name="correct" value="3"> D variant</label>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <button class="form-btn btn-primary" onclick="addQuestion()">✅ Savolni saqlash</button>
+            <button class="form-btn btn-outline" onclick="clearForm()">🗑 Tozalash</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUESTIONS LIST -->
+      <div class="page-section" id="section-questions">
+        <div class="search-bar">
+          <input class="search-input" id="q-search" placeholder="🔍 Savol qidirish..." oninput="renderQuestions()">
+          <select class="form-input" id="q-filter-sub" style="width:160px" onchange="renderQuestions()">
+            <option value="">Barcha fanlar</option>
+            <option value="math">Matematika</option>
+            <option value="uzbek">O'zbek tili</option>
+            <option value="history">Tarix</option>
+            <option value="english">Ingliz tili</option>
+            <option value="biology">Biologiya</option>
+            <option value="chemistry">Kimyo</option>
+            <option value="physics">Fizika</option>
+            <option value="geography">Geografiya</option>
+            <option value="it">Informatika</option>
+            <option value="literature">Adabiyot</option>
+          </select>
+        </div>
+        <div class="table-card">
+          <div class="table-header-row">
+            <div>#</div>
+            <div>Savol</div>
+            <div>Fan</div>
+            <div>Daraja</div>
+            <div>Amal</div>
+          </div>
+          <div id="questions-list"></div>
+        </div>
+      </div>
+
+      <!-- BULK IMPORT -->
+      <div class="page-section" id="section-bulk">
+        <div class="form-card">
+          <div class="form-card-title">📥 Ko'p savol qo'shish (JSON format)</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Quyidagi formatda JSON kiriting. Har bir savol: subject, question, options (4 ta), correct (0-3), level.</p>
+          <div class="import-area">
+            <textarea id="bulk-json" placeholder='[
+  {
+    "subject": "math",
+    "question": "2+2 nechaga teng?",
+    "options": ["3","4","5","6"],
+    "correct": 1,
+    "level": "oson"
+  }
+]'></textarea>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="form-btn btn-primary" onclick="bulkImport()">📥 Savollarni import qilish</button>
+            <button class="form-btn btn-outline" onclick="document.getElementById('bulk-json').value=getBulkExample()">📋 Namuna ko'rish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="page-section" id="section-users">
+        <div class="users-table">
+          <div class="u-header">
+            <div>#</div>
+            <div>Foydalanuvchi</div>
+            <div>Email</div>
+            <div>Rol</div>
+            <div>Amal</div>
+          </div>
+          <div id="users-list"></div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="page-section" id="section-results">
+        <div class="table-card">
+          <div class="table-header-row" style="grid-template-columns:40px 1fr 120px 80px 90px">
+            <div>#</div>
+            <div>Foydalanuvchi</div>
+            <div>Fan</div>
+            <div>Natija</div>
+            <div>Sana</div>
+          </div>
+          <div id="results-list"></div>
+        </div>
+      </div>
+
+    </div><!-- main-content -->
+  </div><!-- main -->
+</div><!-- layout -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUBJECTS={math:'🔢 Matematika',uzbek:"📖 O'zbek tili",history:'🏛️ Tarix',english:'🌍 Ingliz tili',biology:'🧬 Biologiya',chemistry:'⚗️ Kimyo',physics:'⚡ Fizika',geography:'🌐 Geografiya',it:'💻 Informatika',literature:'📚 Adabiyot'};
+const LETTERS=['A','B','C','D'];
+let correctIdx=0;
+
+function getUser(){return JSON.parse(localStorage.getItem('tb_current_user')||'null')}
+function logout(){localStorage.removeItem('tb_current_user');window.location.href='index.html'}
+
+function init(){
+  const user=getUser();
+  if(!user||user.role!=='admin'){window.location.href='index.html';return;}
+  document.getElementById('header-avatar').textContent=user.name.charAt(0).toUpperCase();
+  document.getElementById('header-name').textContent=user.name;
+  renderDashboard();
+}
+
+function showSection(id,el){
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  el.classList.add('active');
+  const titles={dashboard:'Dashboard','add-q':'Savol qo\'shish',questions:'Barcha savollar',bulk:'Ko\'p savol qo\'shish',users:'Foydalanuvchilar',results:'Natijalar'};
+  document.getElementById('main-title').textContent=titles[id]||id;
+  if(id==='questions') renderQuestions();
+  if(id==='users') renderUsers();
+  if(id==='results') renderResults();
+  if(id==='dashboard') renderDashboard();
+}
+
+// DASHBOARD
+function renderDashboard(){
+  const qs=JSON.parse(localStorage.getItem('tb_questions')||'[]');
+  const users=JSON.parse(localStorage.getItem('tb_users')||'[]');
+  const results=JSON.parse(localStorage.getItem('tb_results')||'[]');
+  document.getElementById('s-questions').textContent=qs.length;
+  document.getElementById('s-users').textContent=users.length;
+  document.getElementById('s-results').textContent=results.length;
+  const avg=results.length?Math.round(results.reduce((a,r)=>a+r.pct,0)/results.length):0;
+  document.getElementById('s-avg').textContent=avg+'%';
+
+  const counts={};
+  qs.forEach(q=>{counts[q.subject]=(counts[q.subject]||0)+1;});
+  const total=qs.length||1;
+  const ss=document.getElementById('subject-stats');
+  ss.innerHTML=Object.entries(SUBJECTS).map(([k,v])=>{
+    const c=counts[k]||0;
+    const pct=Math.round(c/total*100);
+    return `<div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${v}</span><span style="font-weight:700">${c} ta</span>
+      </div>
+      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:var(--primary);border-radius:3px"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ADD QUESTION
+function selectCorrect(i,el){
+  correctIdx=i;
+  document.querySelectorAll('.correct-radio label').forEach(l=>l.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function addQuestion(){
+  const subject=document.getElementById('q-subject').value;
+  const level=document.getElementById('q-level').value;
+  const qtext=document.getElementById('q-text').value.trim();
+  const opts=[0,1,2,3].map(i=>document.getElementById('opt-'+i).value.trim());
+  if(!qtext){showToast('Savol matnini kiriting!');return;}
+  if(opts.some(o=>!o)){showToast('Barcha javob variantlarini kiriting!');return;}
+  const qs=JSON.parse(localStorage.getItem('tb_questions')||'[]');
+  qs.push({id:'q'+Date.now(),subject,question:qtext,options:opts,correct:correctIdx,level,createdAt:new Date().toISOString()});
+  localStorage.setItem('tb_questions',JSON.stringify(qs));
+  clearForm();
+  showToast('✅ Savol muvaffaqiyatli qo\'shildi!');
+  renderDashboard();
+}
+
+function clearForm(){
+  document.getElementById('q-text').value='';
+  [0,1,2,3].forEach(i=>document.getElementById('opt-'+i).value='');
+  correctIdx=0;
+  document.querySelectorAll('.correct-radio label').forEach(l=>l.classList.remove('selected'));
+}
+
+// QUESTIONS LIST
+function renderQuestions(){
+  const qs=JSON.parse(localStorage.getItem('tb_questions')||'[]');
+  const search=document.getElementById('q-search').value.toLowerCase();
+  const sub=document.getElementById('q-filter-sub').value;
+  const filtered=qs.filter(q=>{
+    if(sub&&q.subject!==sub) return false;
+    if(search&&!q.question.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  const list=document.getElementById('questions-list');
+  if(filtered.length===0){
+    list.innerHTML='<div style="padding:32px;text-align:center;color:var(--muted)">Savollar topilmadi</div>';
+    return;
+  }
+  const levelCls={oson:'level-oson',orta:'level-orta',qiyin:'level-qiyin'};
+  list.innerHTML=filtered.map((q,i)=>`
+    <div class="q-row">
+      <div class="q-num">${i+1}</div>
+      <div class="q-text-cell" title="${q.question}">${q.question}</div>
+      <div><span class="q-sub-badge">${SUBJECTS[q.subject]||q.subject}</span></div>
+      <div><span class="q-level ${levelCls[q.level]||''}">${q.level||'—'}</span></div>
+      <div class="q-actions">
+        <button class="act-btn" onclick="editQuestion('${q.id}')" title="Tahrirlash">✏️</button>
+        <button class="act-btn del" onclick="deleteQuestion('${q.id}')" title="O'chirish">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteQuestion(id){
+  if(!confirm('Bu savolni o\'chirasizmi?')) return;
+  let qs=JSON.parse(localStorage.getItem('tb_questions')||'[]');
+  qs=qs.filter(q=>q.id!==id);
+  localStorage.setItem('tb_questions',JSON.stringify(qs));
+  renderQuestions();
+  renderDashboard();
+  showToast('Savol o\'chirildi');
+}
+
+function editQuestion(id){
+  const qs=JSON.parse(localStorage.getItem('tb_questions')||'[]');
+  const q=qs.find(q=>q.id===id);
+  if(!q) return;
+  showSection('add-q',document.querySelector('[onclick*="add-q"]'));
+  document.getElementById('q-subject').value=q.subject;
+  document.getElementById('q-level').value=q.level||'oson';
+  document.getElementById('q-text').value=q.question;
+  q.options.forEach((o,i)=>document.getElementById('opt-'+i).value=o);
+  correctIdx=q.correct;
+  document.querySelectorAll('.correct-radio label').forEach((l,i)=>{
+    l.classList.toggle('selected',i===q.correct);
+  });
+  // o'chirish va qayta saqlash
+  const qs2=qs.filter(x=>x.id!==id);
+  localStorage.setItem('tb_questions',JSON.stringify(qs2));
+  showToast('Savolni tahrirlang va saqlang');
+}
+
+// BULK IMPORT
+function bulkImport(){
+  const raw=document.getElementById('bulk-json').value.trim();
+  if(!raw){showToast('JSON kiriting!');return;}
+  let data;
+  try{data=JSON.parse(raw);}
+  catch(e){showToast('JSON formati noto\'g\'ri!');return;}
+  if(!Array.isArray(data)){showToast('Massiv ([ ]) kiriting!');return;}
+  const qs=JSON.parse(localStorage.getItem('tb_questions')||'[]');
+  let added=0;
+  data.forEach(q=>{
+    if(q.subject&&q.question&&q.options&&q.options.length===4&&q.correct!==undefined){
+      qs.push({id:'q'+Date.now()+Math.random(),subject:q.subject,question:q.question,options:q.options,correct:Number(q.correct),level:q.level||'oson',createdAt:new Date().toISOString()});
+      added++;
+    }
+  });
+  localStorage.setItem('tb_questions',JSON.stringify(qs));
+  document.getElementById('bulk-json').value='';
+  renderDashboard();
+  showToast(`✅ ${added} ta savol qo'shildi!`);
+}
+
+function getBulkExample(){
+  return JSON.stringify([
+    {subject:'math',question:'5 x 5 nechaga teng?',options:['20','25','30','35'],correct:1,level:'oson'},
+    {subject:'history',question:'O\'zbekiston qachon mustaqil bo\'lgan?',options:['1990','1991','1992','1993'],correct:1,level:'oson'}
+  ],null,2);
+}
+
+// USERS
+function renderUsers(){
+  const users=JSON.parse(localStorage.getItem('tb_users')||'[]');
+  const list=document.getElementById('users-list');
+  list.innerHTML=users.map((u,i)=>`
+    <div class="u-row">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-align:center">${i+1}</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="u-avatar">${u.name.charAt(0).toUpperCase()}</div>
+        <div>
+          <div style="font-size:14px;font-weight:600">${u.name}</div>
+          <div style="font-size:12px;color:var(--muted)">${new Date(u.createdAt||Date.now()).toLocaleDateString('uz-UZ')}</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--muted)">${u.email}</div>
+      <div><span class="role-badge ${u.role==='admin'?'role-admin':'role-user'}">${u.role==='admin'?'👑 Admin':'👤 Foydalanuvchi'}</span></div>
+      <div>
+        ${u.role!=='admin'?`<button class="form-btn btn-outline" style="padding:5px 10px;font-size:12px" onclick="makeAdmin('${u.id}')">Admin qilish</button>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function makeAdmin(id){
+  const users=JSON.parse(localStorage.getItem('tb_users')||'[]');
+  const u=users.find(u=>u.id===id);
+  if(u){u.role='admin';localStorage.setItem('tb_users',JSON.stringify(users));renderUsers();showToast('Admin qilindi!');}
+}
+
+// RESULTS
+function renderResults(){
+  const results=JSON.parse(localStorage.getItem('tb_results')||'[]').reverse();
+  const list=document.getElementById('results-list');
+  list.innerHTML=results.map((r,i)=>`
+    <div class="q-row" style="grid-template-columns:40px 1fr 120px 80px 90px">
+      <div class="q-num">${i+1}</div>
+      <div style="font-weight:600">${r.userName}</div>
+      <div><span class="q-sub-badge">${SUBJECTS[r.subject]||r.subject}</span></div>
+      <div style="font-weight:700;color:${r.pct>=60?'var(--success)':'var(--danger)'}">${r.pct}%</div>
+      <div style="font-size:12px;color:var(--muted)">${new Date(r.date).toLocaleDateString('uz-UZ')}</div>
+    </div>
+  `).join('') || '<div style="padding:32px;text-align:center;color:var(--muted)">Hali natijalar yo\'q</div>';
+}
+
+// TOAST
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+init();
+</script>
+</body>
+</html>

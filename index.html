@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TESTBAZA — Bilimingizni sinang</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --primary-light: #dbeafe;
+    --bg: #f8faff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --radius: 14px;
+    --shadow: 0 2px 16px rgba(37,99,235,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* NAV */
+  nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 20px; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+  .logo span { color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-btn { padding: 7px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; }
+  .nav-btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .nav-btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .nav-btn-primary { background: var(--primary); color: #fff; }
+  .nav-btn-primary:hover { background: var(--primary-dark); }
+
+  /* HERO */
+  .hero { max-width: 700px; margin: 0 auto; padding: 60px 24px 40px; text-align: center; }
+  .hero-badge { display: inline-block; background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; letter-spacing: .05em; text-transform: uppercase; }
+  .hero h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.2; color: var(--text); margin-bottom: 16px; }
+  .hero h1 span { color: var(--primary); }
+  .hero p { font-size: 16px; color: var(--muted); line-height: 1.7; margin-bottom: 32px; }
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-big { padding: 13px 28px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+  .btn-big-primary { background: var(--primary); color: #fff; }
+  .btn-big-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-big-outline { background: var(--card); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-big-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* STATS */
+  .stats { max-width: 900px; margin: 0 auto 48px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; box-shadow: var(--shadow); }
+  .stat-n { font-size: 30px; font-weight: 800; color: var(--primary); }
+  .stat-l { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* SECTIONS */
+  .section { max-width: 900px; margin: 0 auto 48px; padding: 0 24px; }
+  .section-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .section-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+  /* SUBJECT CARDS */
+  .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .subject-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; cursor: pointer; transition: all .15s; text-decoration: none; color: inherit; display: block; }
+  .subject-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .subject-icon { font-size: 32px; margin-bottom: 12px; }
+  .subject-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .subject-count { font-size: 13px; color: var(--muted); }
+  .subject-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; margin-top: 8px; }
+
+  /* LEADERBOARD PREVIEW */
+  .leaders-table { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .leaders-row { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border); gap: 16px; transition: background .1s; }
+  .leaders-row:last-child { border-bottom: none; }
+  .leaders-row:hover { background: var(--bg); }
+  .rank { min-width: 32px; font-size: 18px; font-weight: 800; }
+  .rank-1 { color: #f59e0b; }
+  .rank-2 { color: #94a3b8; }
+  .rank-3 { color: #cd7c3a; }
+  .rank-other { font-size: 14px; color: var(--muted); }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--primary-light); color: var(--primary); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .leader-info { flex: 1; }
+  .leader-name { font-size: 14px; font-weight: 600; }
+  .leader-sub { font-size: 12px; color: var(--muted); }
+  .leader-score { font-size: 16px; font-weight: 700; color: var(--primary); }
+  .view-all { display: block; text-align: center; padding: 14px; font-size: 14px; color: var(--primary); font-weight: 500; cursor: pointer; border-top: 1px solid var(--border); background: var(--bg); text-decoration: none; transition: background .1s; }
+  .view-all:hover { background: var(--primary-light); }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--card); border-radius: 18px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  .modal h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .modal p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 6px; }
+  .form-input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; font-family: inherit; color: var(--text); background: var(--bg); transition: border-color .15s; outline: none; }
+  .form-input:focus { border-color: var(--primary); background: #fff; }
+  .form-btn { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; margin-top: 8px; }
+  .form-btn:hover { background: var(--primary-dark); }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: var(--bg); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { background: var(--border); }
+  .modal-wrap { position: relative; }
+  .tab-row { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 4px; margin-bottom: 24px; }
+  .tab { flex: 1; padding: 8px; text-align: center; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; color: var(--muted); transition: all .15s; border: none; background: transparent; }
+  .tab.active { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .divider { text-align: center; font-size: 13px; color: var(--muted); margin: 16px 0; position: relative; }
+  .divider::before, .divider::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: var(--border); }
+  .divider::before { left: 0; }
+  .divider::after { right: 0; }
+
+  /* USER INFO */
+  .user-info { display: flex; align-items: center; gap: 10px; }
+  .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--primary-light); color: var(--primary); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .user-name { font-size: 14px; font-weight: 600; }
+
+  footer { text-align: center; padding: 32px 24px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 32px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">TEST<span>BAZA</span></div>
+  <div class="nav-right">
+    <div id="nav-user" style="display:none">
+      <div class="user-info">
+        <div class="user-avatar" id="nav-avatar">A</div>
+        <span class="user-name" id="nav-name">Foydalanuvchi</span>
+        <button class="nav-btn nav-btn-outline" onclick="logout()" style="margin-left:8px">Chiqish</button>
+      </div>
+    </div>
+    <div id="nav-auth">
+      <button class="nav-btn nav-btn-outline" onclick="openModal('login')">Kirish</button>
+      <button class="nav-btn nav-btn-primary" onclick="openModal('register')">Ro'yxatdan o'tish</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🇺🇿 O'zbek tilida test platformasi</div>
+  <h1>Bilimingizni <span>sinang</span> va<br>o'sishni kuzating</h1>
+  <p>Barcha fanlar bo'yicha testlar. Natijangizni ko'ring, do'stlaringiz bilan solishtiring, liderlar jadvalida o'z o'rningizni egallang.</p>
+  <div class="hero-btns">
+    <button class="btn-big btn-big-primary" onclick="openModal('register')">Hozir boshlash →</button>
+    <button class="btn-big btn-big-outline" onclick="document.getElementById('subjects-section').scrollIntoView({behavior:'smooth'})">Fanlarni ko'rish</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-n" id="stat-questions">0</div>
+    <div class="stat-l">Jami savollar</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-n" id="stat-users">0</div>
+    <div class="stat-l">Foydalanuvchilar</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-n" id="stat-tests">0</div>
+    <div class="stat-l">Ishlangan testlar</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-n" id="stat-subjects">0</div>
+    <div class="stat-l">Fanlar</div>
+  </div>
+</div>
+
+<!-- SUBJECTS -->
+<div class="section" id="subjects-section">
+  <div class="section-title">Fanlar bo'yicha testlar</div>
+  <div class="section-sub">Qiziqtirgan fanni tanlang va testni boshlang</div>
+  <div class="subjects-grid" id="subjects-grid">
+    <!-- JS tomonidan to'ldiriladi -->
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="section">
+  <div class="section-title">🏆 Liderlar jadvali</div>
+  <div class="section-sub">Eng yuqori natija qo'lga kiritgan foydalanuvchilar</div>
+  <div class="leaders-table">
+    <div id="leaders-list">
+      <!-- JS tomonidan to'ldiriladi -->
+    </div>
+    <a class="view-all" href="leaderboard.html">Barcha natijalarni ko'rish →</a>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal modal-wrap">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="tab-row">
+      <button class="tab active" id="tab-login" onclick="switchTab('login')">Kirish</button>
+      <button class="tab" id="tab-register" onclick="switchTab('register')">Ro'yxatdan o'tish</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <h2>Xush kelibsiz!</h2>
+      <p>Akkauntingizga kiring</p>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="login-email" placeholder="email@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Parol</label>
+        <input class="form-input" type="password" id="login-pass" placeholder="••••••••">
+      </div>
+      <button class="form-btn" onclick="login()">Kirish</button>
+      <div class="divider">yoki</div>
+      <button class="form-btn" style="background:#f1f5f9;color:#1e293b" onclick="guestLogin()">👤 Mehmon sifatida kirish</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" style="display:none">
+      <h2>Ro'yxatdan o'ting</h2>
+      <p>Bepul akkaunt yarating</p>
+      <div class="form-group">
+        <label class="form-label">Ismingiz</label>
+        <input class="form-input" type="text" id="reg-name" placeholder="Ism Familiya">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="reg-email" placeholder="email@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Parol</label>
+        <input class="form-input" type="password" id="reg-pass" placeholder="Kamida 6 ta belgi">
+      </div>
+      <button class="form-btn" onclick="register()">Ro'yxatdan o'tish</button>
+    </div>
+
+    <div id="form-error" style="color:#ef4444;font-size:13px;margin-top:12px;display:none"></div>
+  </div>
+</div>
+
+<footer>
+  <strong>TESTBAZA</strong> — O'zbek tilida eng katta test platformasi<br>
+  <span style="font-size:12px">© 2025 TESTBAZA. Barcha huquqlar himoyalangan.</span>
+</footer>
+
+<script>
+const SUBJECTS = [
+  {id:'math', name:"Matematika", icon:"🔢", color:"#dbeafe", badge:"#2563eb", desc:"Algebra, geometriya, arifmetika"},
+  {id:'uzbek', name:"O'zbek tili", icon:"📖", color:"#dcfce7", badge:"#16a34a", desc:"Grammatika, imlo, uslubiyat"},
+  {id:'history', name:"Tarix", icon:"🏛️", color:"#fef3c7", badge:"#d97706", desc:"O'zbekiston va jahon tarixi"},
+  {id:'english', name:"Ingliz tili", icon:"🌍", color:"#f3e8ff", badge:"#7c3aed", desc:"Grammar, vocabulary, reading"},
+  {id:'biology', name:"Biologiya", icon:"🧬", color:"#fce7f3", badge:"#db2777", desc:"Botanika, zoologiya, anatomiya"},
+  {id:'chemistry', name:"Kimyo", icon:"⚗️", color:"#ffedd5", badge:"#ea580c", desc:"Organik va anorganik kimyo"},
+  {id:'physics', name:"Fizika", icon:"⚡", color:"#e0f2fe", badge:"#0284c7", desc:"Mexanika, optika, elektr"},
+  {id:'geography', name:"Geografiya", icon:"🌐", color:"#ecfdf5", badge:"#059669", desc:"Jug'rofiya, iqlim, aholi"},
+  {id:'it', name:"Informatika", icon:"💻", color:"#ede9fe", badge:"#6d28d9", desc:"Dasturlash, algoritmlar"},
+  {id:'literature', name:"Adabiyot", icon:"📚", color:"#fef9c3", badge:"#ca8a04", desc:"O'zbek va jahon adabiyoti"},
+];
+
+function renderSubjects(){
+  const grid = document.getElementById('subjects-grid');
+  const counts = JSON.parse(localStorage.getItem('tb_qcounts') || '{}');
+  grid.innerHTML = SUBJECTS.map(s => `
+    <a class="subject-card" href="test.html?subject=${s.id}" onclick="checkAuth(event,'${s.id}')">
+      <div class="subject-icon">${s.icon}</div>
+      <div class="subject-name">${s.name}</div>
+      <div class="subject-count">${counts[s.id] || 0} ta savol</div>
+      <span class="subject-badge" style="background:${s.color};color:${s.badge}">${s.desc}</span>
+    </a>
+  `).join('');
+}
+
+function checkAuth(e, subjectId){
+  const user = getUser();
+  if(!user){
+    e.preventDefault();
+    openModal('register');
+  }
+}
+
+function renderLeaders(){
+  const results = JSON.parse(localStorage.getItem('tb_results') || '[]');
+  const best = {};
+  results.forEach(r => {
+    if(!best[r.userId] || r.pct > best[r.userId].pct){
+      best[r.userId] = r;
+    }
+  });
+  const sorted = Object.values(best).sort((a,b) => b.pct - a.pct).slice(0,5);
+  const list = document.getElementById('leaders-list');
+  if(sorted.length === 0){
+    list.innerHTML = '<div style="padding:32px;text-align:center;color:#64748b;font-size:14px">Hali natijalar yo\'q. Birinchi bo\'ling! 🚀</div>';
+    return;
+  }
+  const medals = ['🥇','🥈','🥉'];
+  list.innerHTML = sorted.map((r,i) => `
+    <div class="leaders-row">
+      <div class="rank ${i<3?'rank-'+(i+1):'rank-other'}">${i<3?medals[i]:i+1}</div>
+      <div class="avatar">${r.userName.charAt(0).toUpperCase()}</div>
+      <div class="leader-info">
+        <div class="leader-name">${r.userName}</div>
+        <div class="leader-sub">${getSubjectName(r.subject)} • ${r.correct}/${r.total} ta to'g'ri</div>
+      </div>
+      <div class="leader-score">${r.pct}%</div>
+    </div>
+  `).join('');
+}
+
+function getSubjectName(id){
+  const s = SUBJECTS.find(s=>s.id===id);
+  return s ? s.name : id;
+}
+
+function updateStats(){
+  const questions = JSON.parse(localStorage.getItem('tb_questions') || '[]');
+  const users = JSON.parse(localStorage.getItem('tb_users') || '[]');
+  const results = JSON.parse(localStorage.getItem('tb_results') || '[]');
+  const counts = {};
+  questions.forEach(q => { counts[q.subject] = (counts[q.subject]||0)+1; });
+  localStorage.setItem('tb_qcounts', JSON.stringify(counts));
+  document.getElementById('stat-questions').textContent = questions.length;
+  document.getElementById('stat-users').textContent = users.length;
+  document.getElementById('stat-tests').textContent = results.length;
+  document.getElementById('stat-subjects').textContent = SUBJECTS.length;
+}
+
+// AUTH
+function getUser(){ return JSON.parse(localStorage.getItem('tb_current_user') || 'null'); }
+
+function updateNavAuth(){
+  const user = getUser();
+  if(user){
+    document.getElementById('nav-user').style.display='flex';
+    document.getElementById('nav-auth').style.display='none';
+    document.getElementById('nav-avatar').textContent = user.name.charAt(0).toUpperCase();
+    document.getElementById('nav-name').textContent = user.name;
+  } else {
+    document.getElementById('nav-user').style.display='none';
+    document.getElementById('nav-auth').style.display='flex';
+  }
+}
+
+function register(){
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  if(!name || !email || !pass){ showError('Barcha maydonlarni to\'ldiring'); return; }
+  if(pass.length < 6){ showError('Parol kamida 6 ta belgi bo\'lishi kerak'); return; }
+  const users = JSON.parse(localStorage.getItem('tb_users') || '[]');
+  if(users.find(u => u.email === email)){ showError('Bu email allaqachon ro\'yxatdan o\'tgan'); return; }
+  const user = { id: Date.now().toString(), name, email, pass, role: users.length===0?'admin':'user', createdAt: new Date().toISOString() };
+  users.push(user);
+  localStorage.setItem('tb_users', JSON.stringify(users));
+  localStorage.setItem('tb_current_user', JSON.stringify(user));
+  closeModal();
+  updateNavAuth();
+  if(user.role==='admin') showToast('Xush kelibsiz, Admin! Siz birinchi foydalanuvchisiz 🎉');
+  else showToast('Ro\'yxatdan o\'tdingiz! Xush kelibsiz 🎉');
+}
+
+function login(){
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if(!email || !pass){ showError('Email va parolni kiriting'); return; }
+  const users = JSON.parse(localStorage.getItem('tb_users') || '[]');
+  const user = users.find(u => u.email===email && u.pass===pass);
+  if(!user){ showError('Email yoki parol noto\'g\'ri'); return; }
+  localStorage.setItem('tb_current_user', JSON.stringify(user));
+  closeModal();
+  updateNavAuth();
+  showToast(`Xush kelibsiz, ${user.name}! 👋`);
+}
+
+function guestLogin(){
+  const user = { id: 'guest_'+Date.now(), name: 'Mehmon', email: '', role: 'guest' };
+  localStorage.setItem('tb_current_user', JSON.stringify(user));
+  closeModal();
+  updateNavAuth();
+  showToast('Mehmon sifatida kirdingiz');
+}
+
+function logout(){
+  localStorage.removeItem('tb_current_user');
+  updateNavAuth();
+  showToast('Tizimdan chiqdingiz');
+}
+
+// MODAL
+function openModal(tab){
+  document.getElementById('modal-overlay').classList.add('show');
+  switchTab(tab || 'login');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('show'); }
+function closeModalOutside(e){ if(e.target===document.getElementById('modal-overlay')) closeModal(); }
+function switchTab(tab){
+  document.getElementById('form-login').style.display = tab==='login'?'block':'none';
+  document.getElementById('form-register').style.display = tab==='register'?'block':'none';
+  document.getElementById('tab-login').className = 'tab'+(tab==='login'?' active':'');
+  document.getElementById('tab-register').className = 'tab'+(tab==='register'?' active':'');
+  hideError();
+}
+function showError(msg){ const el=document.getElementById('form-error'); el.textContent=msg; el.style.display='block'; }
+function hideError(){ document.getElementById('form-error').style.display='none'; }
+
+// TOAST
+function showToast(msg){
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,0.2);transition:opacity .3s';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 2500);
+}
+
+// DEMO DATA - agar baza bo'sh bo'lsa namuna savollar qo'shish
+function addDemoData(){
+  const existing = JSON.parse(localStorage.getItem('tb_questions') || '[]');
+  if(existing.length > 0) return;
+  const demo = [
+    {id:'q1',subject:'math',question:'4 foizi 24 ga teng bo\'lgan sonni toping.',options:['600','500','96','240'],correct:0,level:'oson'},
+    {id:'q2',subject:'math',question:'Xodani 4 ta bo\'lakka bo\'lish uchun 24 daqiqa sarflanadi. Xodani 3 bo\'lakka bo\'lish uchun necha daqiqa?',options:['16','18','24','20'],correct:1,level:'oson'},
+    {id:'q3',subject:'history',question:'1991-yil 31-avgustda O\'zbekiston Respublikasining mustaqilligini kim e\'lon qilgan?',options:['Islom Karimov','Sharof Rashidov','Rafiq Nishonov','Olim Orifov'],correct:0,level:'oson'},
+    {id:'q4',subject:'history',question:'Orenburgdan Toshkentgacha temir yo\'l qurib bitkazilgan yilni toping.',options:['1905-yil','1888-yil','1917-yil','1868-yil'],correct:1,level:'o\'rta'},
+    {id:'q5',subject:'uzbek',question:'Qaysi gapda tire to\'g\'ri qo\'llangan?',options:['Hasad – yurakning zanglashi.','Sen ham - talaba bo\'lding.','Bizning guruh – bugun birinchi.','Uni sevsang - ortidan bor.'],correct:0,level:'oson'},
+    {id:'q6',subject:'uzbek',question:'Ko\'makchilar berilgan javobni aniqlang.',options:['Sari, uzra.','Qadar, shekilli.','Bilan, go\'yo.','Uchun, chunki.'],correct:0,level:'o\'rta'},
+  ];
+  localStorage.setItem('tb_questions', JSON.stringify(demo));
+}
+
+// INIT
+addDemoData();
+updateStats();
+renderSubjects();
+renderLeaders();
+updateNavAuth();
+</script>
+</body>
+</html>

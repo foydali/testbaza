@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test — TESTBAZA</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --primary-light: #dbeafe;
+    --bg: #f8faff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --danger: #ef4444;
+    --danger-bg: #fee2e2;
+    --warning: #f59e0b;
+    --radius: 14px;
+    --shadow: 0 2px 16px rgba(37,99,235,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-size: 20px; font-weight: 800; color: var(--primary); text-decoration: none; }
+  .logo span { color: var(--text); }
+
+  /* SETUP SCREEN */
+  .setup-screen { max-width: 560px; margin: 48px auto; padding: 0 24px; }
+  .setup-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 32px; box-shadow: var(--shadow); }
+  .setup-icon { font-size: 48px; margin-bottom: 16px; }
+  .setup-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+  .setup-sub { font-size: 15px; color: var(--muted); margin-bottom: 28px; }
+  .setup-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .setup-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; transition: all .15s; }
+  .setup-option:hover { border-color: var(--primary); background: var(--primary-light); }
+  .setup-option.selected { border-color: var(--primary); background: var(--primary-light); }
+  .setup-option-icon { font-size: 22px; }
+  .setup-option-text { flex: 1; }
+  .setup-option-title { font-size: 14px; font-weight: 600; }
+  .setup-option-sub { font-size: 12px; color: var(--muted); }
+  .setup-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .setup-option.selected .setup-check { background: var(--primary); border-color: var(--primary); color: #fff; font-size: 12px; }
+  .start-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .start-btn:hover { background: var(--primary-dark); }
+  .section-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+
+  /* TEST SCREEN */
+  .test-screen { display: none; max-width: 700px; margin: 0 auto; padding: 24px; }
+
+  /* PROGRESS */
+  .test-header { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .test-subject { font-size: 13px; font-weight: 700; color: var(--primary); }
+  .test-progress-wrap { flex: 1; min-width: 120px; }
+  .test-progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .test-progress-fill { height: 100%; background: var(--primary); border-radius: 3px; transition: width .3s; }
+  .test-progress-text { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .timer { display: flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 15px; font-weight: 700; color: var(--text); min-width: 80px; justify-content: center; }
+  .timer.warning { background: #fef3c7; border-color: var(--warning); color: var(--warning); }
+  .timer.danger { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+  /* QUESTION */
+  .question-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .q-num-badge { display: inline-block; background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
+  .q-text { font-size: 16px; font-weight: 600; line-height: 1.6; margin-bottom: 20px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 15px; transition: all .15s; user-select: none; }
+  .option:hover { border-color: var(--primary); background: var(--primary-light); }
+  .option.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); font-weight: 500; }
+  .option.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 500; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); font-weight: 500; }
+  .option.show-correct { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+  .opt-letter { min-width: 30px; height: 30px; border-radius: 8px; background: var(--bg); border: 1.5px solid var(--border); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+  .option.selected .opt-letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .option.correct .opt-letter { background: var(--success); border-color: var(--success); color: #fff; }
+  .option.wrong .opt-letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .option.show-correct .opt-letter { background: var(--success); border-color: var(--success); color: #fff; }
+
+  /* NAV BUTTONS */
+  .test-nav { display: flex; gap: 10px; justify-content: space-between; margin-top: 4px; }
+  .nav-action { padding: 12px 24px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+  .btn-prev { background: var(--bg); border: 1.5px solid var(--border); color: var(--text); }
+  .btn-prev:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-next { background: var(--primary); color: #fff; flex: 1; }
+  .btn-next:hover { background: var(--primary-dark); }
+  .btn-finish { background: var(--success); color: #fff; flex: 1; }
+  .btn-finish:hover { background: #15803d; }
+
+  /* DOTS */
+  .q-dots { display: flex; flex-wrap: wrap; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+  .q-dot { width: 28px; height: 28px; border-radius: 6px; border: 1.5px solid var(--border); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .1s; color: var(--muted); }
+  .q-dot:hover { border-color: var(--primary); color: var(--primary); }
+  .q-dot.answered { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+  .q-dot.current { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .q-dot.correct-dot { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+  .q-dot.wrong-dot { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+  /* RESULT SCREEN */
+  .result-screen { display: none; max-width: 600px; margin: 0 auto; padding: 24px; }
+  .result-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 32px; text-align: center; box-shadow: var(--shadow); }
+  .result-emoji { font-size: 64px; margin-bottom: 12px; }
+  .result-score { font-size: 52px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+  .result-label { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .result-sub { font-size: 15px; color: var(--muted); margin-bottom: 28px; }
+  .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+  .rstat { background: var(--bg); border-radius: 10px; padding: 14px; }
+  .rstat-n { font-size: 24px; font-weight: 800; }
+  .rstat-l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .result-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .result-btn { flex: 1; min-width: 140px; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+  .result-btn-primary { background: var(--primary); color: #fff; }
+  .result-btn-primary:hover { background: var(--primary-dark); }
+  .result-btn-outline { background: var(--bg); border: 1.5px solid var(--border); color: var(--text); }
+  .result-btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 60px 24px; }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .empty p { font-size: 15px; color: var(--muted); margin-bottom: 24px; }
+  .empty a { display: inline-block; padding: 12px 24px; background: var(--primary); color: #fff; border-radius: 10px; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">TEST<span>BAZA</span></a>
+  <div style="font-size:14px;color:var(--muted)" id="nav-user-name"></div>
+</nav>
+
+<!-- SETUP SCREEN -->
+<div class="setup-screen" id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-icon" id="setup-icon">📝</div>
+    <div class="setup-title" id="setup-title">Test sozlamalari</div>
+    <div class="setup-sub" id="setup-sub">Test parametrlarini tanlang va boshlang</div>
+
+    <div class="section-label">Savollar soni</div>
+    <div class="setup-options" id="count-options">
+      <div class="setup-option selected" onclick="selectCount(10, this)">
+        <div class="setup-option-icon">⚡</div>
+        <div class="setup-option-text">
+          <div class="setup-option-title">10 ta savol</div>
+          <div class="setup-option-sub">~5 daqiqa • Tezkor test</div>
+        </div>
+        <div class="setup-check">✓</div>
+      </div>
+      <div class="setup-option" onclick="selectCount(20, this)">
+        <div class="setup-option-icon">📋</div>
+        <div class="setup-option-text">
+          <div class="setup-option-title">20 ta savol</div>
+          <div class="setup-option-sub">~10 daqiqa • O'rta test</div>
+        </div>
+        <div class="setup-check"></div>
+      </div>
+      <div class="setup-option" onclick="selectCount(30, this)">
+        <div class="setup-option-icon">🏆</div>
+        <div class="setup-option-text">
+          <div class="setup-option-title">30 ta savol</div>
+          <div class="setup-option-sub">~15 daqiqa • To'liq test</div>
+        </div>
+        <div class="setup-check"></div>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top:16px">Vaqt rejimi</div>
+    <div class="setup-options" id="time-options">
+      <div class="setup-option selected" onclick="selectTime(60, this)">
+        <div class="setup-option-icon">⏱️</div>
+        <div class="setup-option-text">
+          <div class="setup-option-title">1 daqiqa / savol</div>
+          <div class="setup-option-sub">Standart rejim</div>
+        </div>
+        <div class="setup-check">✓</div>
+      </div>
+      <div class="setup-option" onclick="selectTime(30, this)">
+        <div class="setup-option-icon">🔥</div>
+        <div class="setup-option-text">
+          <div class="setup-option-title">30 soniya / savol</div>
+          <div class="setup-option-sub">Tez rejim</div>
+        </div>
+        <div class="setup-check"></div>
+      </div>
+      <div class="setup-option" onclick="selectTime(0, this)">
+        <div class="setup-option-icon">♾️</div>
+        <div class="setup-option-text">
+          <div class="setup-option-title">Vaqtsiz</div>
+          <div class="setup-option-sub">O'zingiz xohlagan vaqtda</div>
+        </div>
+        <div class="setup-check"></div>
+      </div>
+    </div>
+
+    <button class="start-btn" style="margin-top:24px" onclick="startTest()">Testni boshlash →</button>
+  </div>
+</div>
+
+<!-- EMPTY SCREEN -->
+<div class="empty" id="empty-screen" style="display:none">
+  <div class="empty-icon">📭</div>
+  <h2>Bu fan uchun savollar yo'q</h2>
+  <p>Admin hali bu fanga savollar qo'shmasdi. Biroz kuting!</p>
+  <a href="index.html">← Bosh sahifaga qaytish</a>
+</div>
+
+<!-- TEST SCREEN -->
+<div class="test-screen" id="test-screen">
+  <div class="test-header">
+    <div>
+      <div class="test-subject" id="test-subject-name">Fan</div>
+      <div style="font-size:12px;color:var(--muted)" id="test-user-name"></div>
+    </div>
+    <div class="test-progress-wrap">
+      <div class="test-progress-bar">
+        <div class="test-progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="test-progress-text" id="progress-text">0 / 0</div>
+    </div>
+    <div class="timer" id="timer">⏱ --:--</div>
+  </div>
+
+  <div class="q-dots" id="q-dots"></div>
+
+  <div class="question-card">
+    <div class="q-num-badge" id="q-num-badge">Savol 1</div>
+    <div class="q-text" id="q-text">Savol yuklanmoqda...</div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div class="test-nav">
+    <button class="nav-action btn-prev" id="btn-prev" onclick="prevQ()">← Oldingi</button>
+    <button class="nav-action btn-next" id="btn-next" onclick="nextQ()">Keyingi →</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="result-screen" id="result-screen">
+  <div class="result-card">
+    <div class="result-emoji" id="res-emoji">🎉</div>
+    <div class="result-score" id="res-score">0%</div>
+    <div class="result-label" id="res-label">Natija</div>
+    <div class="result-sub" id="res-sub">To'g'ri javoblar soni</div>
+    <div class="result-stats">
+      <div class="rstat">
+        <div class="rstat-n" id="res-correct" style="color:var(--success)">0</div>
+        <div class="rstat-l">✅ To'g'ri</div>
+      </div>
+      <div class="rstat">
+        <div class="rstat-n" id="res-wrong" style="color:var(--danger)">0</div>
+        <div class="rstat-l">❌ Noto'g'ri</div>
+      </div>
+      <div class="rstat">
+        <div class="rstat-n" id="res-skipped" style="color:var(--warning)">0</div>
+        <div class="rstat-l">⏭ O'tkazilgan</div>
+      </div>
+    </div>
+    <div class="result-btns">
+      <button class="result-btn result-btn-outline" onclick="reviewAnswers()">📋 Javoblarni ko'rish</button>
+      <button class="result-btn result-btn-outline" onclick="retryTest()">🔄 Qayta ishlash</button>
+      <button class="result-btn result-btn-primary" onclick="window.location.href='index.html'">🏠 Bosh sahifa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUBJECTS = {
+  math: {name:'Matematika', icon:'🔢'},
+  uzbek: {name:"O'zbek tili", icon:'📖'},
+  history: {name:'Tarix', icon:'🏛️'},
+  english: {name:'Ingliz tili', icon:'🌍'},
+  biology: {name:'Biologiya', icon:'🧬'},
+  chemistry: {name:'Kimyo', icon:'⚗️'},
+  physics: {name:'Fizika', icon:'⚡'},
+  geography: {name:'Geografiya', icon:'🌐'},
+  it: {name:'Informatika', icon:'💻'},
+  literature: {name:'Adabiyot', icon:'📚'},
+};
+const LETTERS = ['A','B','C','D'];
+
+let subject = new URLSearchParams(location.search).get('subject') || 'math';
+let allQuestions = [];
+let testQuestions = [];
+let userAnswers = {};
+let currentIdx = 0;
+let selectedCount = 10;
+let timePerQ = 60;
+let timerInterval = null;
+let timeLeft = 0;
+let testStarted = false;
+let reviewed = false;
+
+function getUser(){ return JSON.parse(localStorage.getItem('tb_current_user') || 'null'); }
+
+function init(){
+  const user = getUser();
+  if(!user){ window.location.href='index.html'; return; }
+  document.getElementById('nav-user-name').textContent = user.name;
+  const subInfo = SUBJECTS[subject] || {name:subject, icon:'📝'};
+  document.getElementById('setup-icon').textContent = subInfo.icon;
+  document.getElementById('setup-title').textContent = subInfo.name + ' testi';
+
+  allQuestions = JSON.parse(localStorage.getItem('tb_questions') || '[]')
+    .filter(q => q.subject === subject);
+
+  if(allQuestions.length === 0){
+    document.getElementById('setup-screen').style.display='none';
+    document.getElementById('empty-screen').style.display='block';
+    return;
+  }
+  document.getElementById('setup-sub').textContent = `Jami ${allQuestions.length} ta savol mavjud`;
+
+  // count options moslashtirish
+  const counts = [10,20,30].filter(c => c <= allQuestions.length);
+  if(!counts.includes(allQuestions.length)) counts.push(allQuestions.length);
+  const cOpts = document.getElementById('count-options');
+  const labels = {10:'⚡',20:'📋',30:'🏆'};
+  const descs = {10:'~5 daqiqa • Tezkor test',20:'~10 daqiqa • O\'rta test',30:'~15 daqiqa • To\'liq test'};
+  cOpts.innerHTML = counts.map((c,i) => `
+    <div class="setup-option ${i===0?'selected':''}" onclick="selectCount(${c}, this)">
+      <div class="setup-option-icon">${labels[c]||'📋'}</div>
+      <div class="setup-option-text">
+        <div class="setup-option-title">${c} ta savol</div>
+        <div class="setup-option-sub">${descs[c]||'~'+Math.ceil(c/2)+' daqiqa'}</div>
+      </div>
+      <div class="setup-check">${i===0?'✓':''}</div>
+    </div>
+  `).join('');
+  selectedCount = counts[0];
+}
+
+function selectCount(n, el){
+  selectedCount = n;
+  document.querySelectorAll('#count-options .setup-option').forEach(e => {
+    e.classList.remove('selected');
+    e.querySelector('.setup-check').textContent = '';
+  });
+  el.classList.add('selected');
+  el.querySelector('.setup-check').textContent = '✓';
+}
+
+function selectTime(n, el){
+  timePerQ = n;
+  document.querySelectorAll('#time-options .setup-option').forEach(e => {
+    e.classList.remove('selected');
+    e.querySelector('.setup-check').textContent = '';
+  });
+  el.classList.add('selected');
+  el.querySelector('.setup-check').textContent = '✓';
+}
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-.5); }
+
+function startTest(){
+  testQuestions = shuffle(allQuestions).slice(0, selectedCount);
+  userAnswers = {};
+  currentIdx = 0;
+  reviewed = false;
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('test-screen').style.display='block';
+  const subInfo = SUBJECTS[subject] || {name:subject};
+  document.getElementById('test-subject-name').textContent = subInfo.icon + ' ' + subInfo.name;
+  const user = getUser();
+  document.getElementById('test-user-name').textContent = user.name;
+  renderDots();
+  renderQuestion();
+  if(timePerQ > 0) startTimer();
+  else document.getElementById('timer').textContent = '♾️ Vaqtsiz';
+}
+
+function startTimer(){
+  timeLeft = timePerQ;
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      // auto next
+      if(currentIdx < testQuestions.length-1){ currentIdx++; renderQuestion(); startTimer(); }
+      else finishTest();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(){
+  const t = document.getElementById('timer');
+  const m = Math.floor(timeLeft/60).toString().padStart(2,'0');
+  const s = (timeLeft%60).toString().padStart(2,'0');
+  t.textContent = `⏱ ${m}:${s}`;
+  t.className = 'timer';
+  if(timeLeft <= 10) t.classList.add('danger');
+  else if(timeLeft <= 20) t.classList.add('warning');
+}
+
+function renderDots(){
+  const dots = document.getElementById('q-dots');
+  dots.innerHTML = testQuestions.map((q,i) => {
+    let cls = 'q-dot';
+    if(i === currentIdx) cls += ' current';
+    else if(reviewed){
+      if(userAnswers[i] !== undefined){
+        cls += userAnswers[i] === q.correct ? ' correct-dot' : ' wrong-dot';
+      }
+    } else if(userAnswers[i] !== undefined) cls += ' answered';
+    return `<div class="${cls}" onclick="jumpTo(${i})">${i+1}</div>`;
+  }).join('');
+}
+
+function renderQuestion(){
+  const q = testQuestions[currentIdx];
+  document.getElementById('q-num-badge').textContent = `Savol ${currentIdx+1} / ${testQuestions.length}`;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('progress-fill').style.width = ((currentIdx+1)/testQuestions.length*100)+'%';
+  document.getElementById('progress-text').textContent = `${currentIdx+1} / ${testQuestions.length}`;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = q.options.map((o,i) => {
+    let cls = 'option';
+    if(reviewed){
+      if(i === q.correct) cls += ' correct';
+      else if(userAnswers[currentIdx] === i && i !== q.correct) cls += ' wrong';
+    } else if(userAnswers[currentIdx] === i) cls += ' selected';
+    return `<div class="${cls}" onclick="selectOpt(${i})">
+      <span class="opt-letter">${LETTERS[i]}</span>${o}
+    </div>`;
+  }).join('');
+
+  // nav buttons
+  document.getElementById('btn-prev').style.display = currentIdx === 0 ? 'none' : 'block';
+  const btnNext = document.getElementById('btn-next');
+  if(currentIdx === testQuestions.length-1){
+    btnNext.textContent = reviewed ? '📋 Yakunlash' : '✅ Testni tugatish';
+    btnNext.className = 'nav-action btn-finish';
+    btnNext.onclick = reviewed ? ()=>window.location.href='index.html' : finishTest;
+  } else {
+    btnNext.textContent = 'Keyingi →';
+    btnNext.className = 'nav-action btn-next';
+    btnNext.onclick = nextQ;
+  }
+  renderDots();
+}
+
+function selectOpt(i){
+  if(reviewed) return;
+  userAnswers[currentIdx] = i;
+  renderQuestion();
+}
+
+function nextQ(){
+  if(currentIdx < testQuestions.length-1){
+    currentIdx++;
+    if(timePerQ > 0) startTimer();
+    renderQuestion();
+  }
+}
+
+function prevQ(){
+  if(currentIdx > 0){
+    currentIdx--;
+    if(timePerQ > 0) startTimer();
+    renderQuestion();
+  }
+}
+
+function jumpTo(i){
+  currentIdx = i;
+  if(timePerQ > 0) startTimer();
+  renderQuestion();
+}
+
+function finishTest(){
+  clearInterval(timerInterval);
+  const total = testQuestions.length;
+  let correct = 0;
+  testQuestions.forEach((q,i) => { if(userAnswers[i] === q.correct) correct++; });
+  const skipped = total - Object.keys(userAnswers).length;
+  const wrong = total - correct - skipped;
+  const pct = Math.round(correct/total*100);
+
+  // emoji va baho
+  let emoji, label, color;
+  if(pct >= 90){ emoji='🏆'; label='A\'lo!'; color='#16a34a'; }
+  else if(pct >= 75){ emoji='🎉'; label='Yaxshi!'; color='#2563eb'; }
+  else if(pct >= 60){ emoji='👍'; label='Qoniqarli'; color='#f59e0b'; }
+  else if(pct >= 40){ emoji='📚'; label='Ko\'proq o\'qing'; color='#f97316'; }
+  else{ emoji='💪'; label='Harakat qiling!'; color='#ef4444'; }
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-score').textContent = pct+'%';
+  document.getElementById('res-score').style.color = color;
+  document.getElementById('res-label').textContent = label;
+  document.getElementById('res-sub').textContent = `${correct} ta to'g'ri javob • ${total} ta savoldan`;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-skipped').textContent = skipped;
+
+  // natijani saqlash
+  const user = getUser();
+  if(user && user.role !== 'guest'){
+    const results = JSON.parse(localStorage.getItem('tb_results') || '[]');
+    results.push({
+      id: Date.now().toString(),
+      userId: user.id,
+      userName: user.name,
+      subject, correct, wrong, skipped, total, pct,
+      date: new Date().toISOString()
+    });
+    localStorage.setItem('tb_results', JSON.stringify(results));
+    // tests count
+    const counts = JSON.parse(localStorage.getItem('tb_tests_count') || '{}');
+    counts[user.id] = (counts[user.id]||0)+1;
+    localStorage.setItem('tb_tests_count', JSON.stringify(counts));
+  }
+
+  document.getElementById('test-screen').style.display='none';
+  document.getElementById('result-screen').style.display='block';
+}
+
+function reviewAnswers(){
+  reviewed = true;
+  currentIdx = 0;
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('test-screen').style.display='block';
+  renderQuestion();
+  renderDots();
+}
+
+function retryTest(){
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='block';
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liderlar jadvali — TESTBAZA</title>
+<style>
+  :root {
+    --primary:#2563eb;--primary-dark:#1e40af;--primary-light:#dbeafe;
+    --bg:#f8faff;--card:#ffffff;--text:#1e293b;--muted:#64748b;
+    --border:#e2e8f0;--success:#16a34a;--success-bg:#dcfce7;
+    --danger:#ef4444;--danger-bg:#fee2e2;--radius:14px;
+    --shadow:0 2px 16px rgba(37,99,235,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-size:20px;font-weight:800;color:var(--primary);text-decoration:none}
+  .logo span{color:var(--text)}
+  .nav-back{font-size:14px;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:6px}
+  .nav-back:hover{color:var(--primary)}
+
+  .page{max-width:800px;margin:0 auto;padding:32px 24px}
+  .page-header{text-align:center;margin-bottom:32px}
+  .page-title{font-size:28px;font-weight:800;margin-bottom:8px}
+  .page-sub{font-size:15px;color:var(--muted)}
+
+  /* PODIUM */
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-bottom:32px;padding:0 12px}
+  .podium-item{flex:1;max-width:160px;text-align:center}
+  .podium-avatar{width:56px;height:56px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff}
+  .podium-name{font-size:13px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .podium-score{font-size:18px;font-weight:800}
+  .podium-sub{font-size:11px;color:var(--muted)}
+  .podium-block{border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:center;font-size:24px;margin-top:8px}
+  .p1 .podium-avatar{background:linear-gradient(135deg,#f59e0b,#d97706);width:68px;height:68px;font-size:26px}
+  .p1 .podium-block{height:100px;background:linear-gradient(135deg,#fef3c7,#fde68a)}
+  .p2 .podium-block{height:70px;background:linear-gradient(135deg,#f1f5f9,#e2e8f0)}
+  .p3 .podium-block{height:50px;background:linear-gradient(135deg,#fff7ed,#fed7aa)}
+
+  /* FILTERS */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .filter-btn{padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .15s}
+  .filter-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .filter-btn:hover:not(.active){border-color:var(--primary);color:var(--primary)}
+
+  /* TABLE */
+  .leaders-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  .leaders-header{display:grid;grid-template-columns:50px 1fr 120px 80px;gap:12px;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .leader-row{display:grid;grid-template-columns:50px 1fr 120px 80px;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);align-items:center;transition:background .1s}
+  .leader-row:last-child{border-bottom:none}
+  .leader-row:hover{background:var(--bg)}
+  .leader-row.my-row{background:var(--primary-light)}
+  .rank-cell{font-size:18px;font-weight:800;text-align:center}
+  .rank-num{font-size:14px;font-weight:700;color:var(--muted);text-align:center}
+  .user-cell{display:flex;align-items:center;gap:10px}
+  .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0}
+  .user-name{font-size:14px;font-weight:600}
+  .user-date{font-size:12px;color:var(--muted)}
+  .subject-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--primary-light);color:var(--primary)}
+  .score-cell{font-size:16px;font-weight:800;color:var(--primary);text-align:right}
+
+  .empty-state{text-align:center;padding:48px 24px;color:var(--muted)}
+  .empty-state div{font-size:40px;margin-bottom:12px}
+
+  /* MY RESULT */
+  .my-result-banner{background:var(--primary-light);border:1.5px solid var(--primary);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px;display:none;align-items:center;gap:16px}
+  .my-result-banner.show{display:flex}
+  .mr-avatar{width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .mr-info{flex:1}
+  .mr-name{font-size:15px;font-weight:700;color:var(--primary-dark)}
+  .mr-sub{font-size:13px;color:var(--muted)}
+  .mr-score{font-size:24px;font-weight:800;color:var(--primary)}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="index.html">TEST<span>BAZA</span></a>
+  <a class="nav-back" href="index.html">← Bosh sahifa</a>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div style="font-size:48px;margin-bottom:12px">🏆</div>
+    <div class="page-title">Liderlar jadvali</div>
+    <div class="page-sub">Eng yuqori natijaga erishgan foydalanuvchilar</div>
+  </div>
+
+  <!-- PODIUM -->
+  <div class="podium" id="podium"></div>
+
+  <!-- MY RESULT -->
+  <div class="my-result-banner" id="my-banner">
+    <div class="mr-avatar" id="my-avatar">A</div>
+    <div class="mr-info">
+      <div class="mr-name" id="my-name">Sizning natijangiz</div>
+      <div class="mr-sub" id="my-sub">Hali test ishlamadingiz</div>
+    </div>
+    <div class="mr-score" id="my-score">—</div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterSubject('all',this)">Barcha fanlar</button>
+    <button class="filter-btn" onclick="filterSubject('math',this)">🔢 Matematika</button>
+    <button class="filter-btn" onclick="filterSubject('uzbek',this)">📖 O'zbek tili</button>
+    <button class="filter-btn" onclick="filterSubject('history',this)">🏛️ Tarix</button>
+    <button class="filter-btn" onclick="filterSubject('english',this)">🌍 Ingliz tili</button>
+    <button class="filter-btn" onclick="filterSubject('biology',this)">🧬 Biologiya</button>
+    <button class="filter-btn" onclick="filterSubject('it',this)">💻 Informatika</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="leaders-card">
+    <div class="leaders-header">
+      <div style="text-align:center">#</div>
+      <div>Foydalanuvchi</div>
+      <div>Fan</div>
+      <div style="text-align:right">Natija</div>
+    </div>
+    <div id="leaders-list"></div>
+  </div>
+</div>
+
+<script>
+const SUBJECTS={math:{name:'Matematika',icon:'🔢'},uzbek:{name:"O'zbek tili",icon:'📖'},history:{name:'Tarix',icon:'🏛️'},english:{name:'Ingliz tili',icon:'🌍'},biology:{name:'Biologiya',icon:'🧬'},chemistry:{name:'Kimyo',icon:'⚗️'},physics:{name:'Fizika',icon:'⚡'},geography:{name:'Geografiya',icon:'🌐'},it:{name:'Informatika',icon:'💻'},literature:{name:'Adabiyot',icon:'📚'}};
+const COLORS=['#2563eb','#7c3aed','#16a34a','#d97706','#db2777','#0284c7','#ea580c','#059669'];
+
+let currentFilter='all';
+let allResults=[];
+
+function getUser(){return JSON.parse(localStorage.getItem('tb_current_user')||'null')}
+
+function getColor(name){
+  let h=0;for(let c of name)h=c.charCodeAt(0)+((h<<5)-h);
+  return COLORS[Math.abs(h)%COLORS.length];
+}
+
+function getSubjectName(id){
+  const s=SUBJECTS[id];
+  return s?s.icon+' '+s.name:id;
+}
+
+function load(){
+  allResults=JSON.parse(localStorage.getItem('tb_results')||'[]');
+  renderMyBanner();
+  render();
+}
+
+function getBest(results){
+  const best={};
+  results.forEach(r=>{
+    const key=r.userId+'_'+r.subject;
+    if(!best[key]||r.pct>best[key].pct) best[key]=r;
+  });
+  return Object.values(best).sort((a,b)=>b.pct-a.pct||b.correct-a.correct);
+}
+
+function renderMyBanner(){
+  const user=getUser();
+  if(!user||user.role==='guest') return;
+  const myResults=allResults.filter(r=>r.userId===user.id);
+  if(myResults.length===0) return;
+  const best=myResults.sort((a,b)=>b.pct-a.pct)[0];
+  const banner=document.getElementById('my-banner');
+  banner.classList.add('show');
+  document.getElementById('my-avatar').textContent=user.name.charAt(0).toUpperCase();
+  document.getElementById('my-avatar').style.background=getColor(user.name);
+  document.getElementById('my-name').textContent=user.name;
+  document.getElementById('my-sub').textContent=`Eng yaxshi natija: ${getSubjectName(best.subject)} • ${best.correct}/${best.total} ta to'g'ri`;
+  document.getElementById('my-score').textContent=best.pct+'%';
+}
+
+function render(){
+  const user=getUser();
+  let results=allResults;
+  if(currentFilter!=='all') results=results.filter(r=>r.subject===currentFilter);
+  const sorted=getBest(results);
+
+  // podium
+  renderPodium(sorted.slice(0,3));
+
+  // list
+  const list=document.getElementById('leaders-list');
+  if(sorted.length===0){
+    list.innerHTML='<div class="empty-state"><div>🏅</div>Hali natijalar yo\'q. Birinchi bo\'ling!</div>';
+    return;
+  }
+  const medals=['🥇','🥈','🥉'];
+  list.innerHTML=sorted.map((r,i)=>{
+    const isMe=user&&r.userId===user.id;
+    const color=getColor(r.userName);
+    return `<div class="leader-row${isMe?' my-row':''}">
+      <div class="${i<3?'rank-cell':'rank-num'}">${i<3?medals[i]:i+1}</div>
+      <div class="user-cell">
+        <div class="avatar" style="background:${color}">${r.userName.charAt(0).toUpperCase()}</div>
+        <div>
+          <div class="user-name">${r.userName}${isMe?' <span style="font-size:11px;color:var(--primary)">(Siz)</span>':''}</div>
+          <div class="user-date">${new Date(r.date).toLocaleDateString('uz-UZ')}</div>
+        </div>
+      </div>
+      <div><span class="subject-badge">${getSubjectName(r.subject)}</span></div>
+      <div class="score-cell">${r.pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+function renderPodium(top){
+  const podium=document.getElementById('podium');
+  if(top.length===0){podium.innerHTML='';return;}
+  const order=[1,0,2]; // 2nd, 1st, 3rd
+  const blockH=[70,100,50];
+  podium.innerHTML=order.filter(i=>top[i]).map((i,pos)=>{
+    const r=top[i];
+    const color=getColor(r.userName);
+    const medals=['🥇','🥈','🥉'];
+    return `<div class="podium-item p${i+1}">
+      <div class="podium-avatar" style="background:${color};width:${i===0?68:56}px;height:${i===0?68:56}px;font-size:${i===0?26:20}px">${r.userName.charAt(0).toUpperCase()}</div>
+      <div class="podium-name">${r.userName}</div>
+      <div class="podium-score">${r.pct}%</div>
+      <div class="podium-sub">${r.correct}/${r.total} to'g'ri</div>
+      <div class="podium-block" style="height:${blockH[pos]}px">${medals[i]}</div>
+    </div>`;
+  }).join('');
+}
+
+function filterSubject(sub,el){
+  currentFilter=sub;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+load();
+</script>
+</body>
+</html>
